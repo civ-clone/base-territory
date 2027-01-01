@@ -1,4 +1,4 @@
-import { releaseLostTiles, reveal, tellOfTiles } from '../territory';
+import { holdTiles, releaseLostTiles, reveal, tellOfTiles } from '../territory';
 import City from '@civ-clone/core-city/City';
 import Effect from '@civ-clone/core-rule/Effect';
 import Game from '@civ-clone/core-game/Game';
@@ -136,5 +136,42 @@ describe('territory', (): void => {
     tellOfTiles(game, city);
 
     expect(where(told)).to.eql(['5,5', '5,6']);
+  });
+
+  it('should have tiles held as they are wanted, and leave alone what is held so already', async (): Promise<void> => {
+    const { city, game, owners, player, rival, world } = await setUp(),
+      theirs = new City(rival, world.get(9, 9), 'Theirs', game.rules),
+      seen = new PlayerWorld(rival, world, game.rules),
+      [kept, lost, gained] = [city.tile(), world.get(4, 5), world.get(8, 9)],
+      holding = owners.filter((entry) => entry.tile() === kept)[0];
+
+    game.playerWorlds.register(seen);
+    owners.claim(lost, city);
+    game.workedTiles.register(new WorkedTile(lost, city));
+
+    holdTiles(
+      game,
+      new Map([
+        [kept, city],
+        [theirs.tile(), theirs],
+        [gained, theirs],
+      ])
+    );
+
+    expect(owners.filter((entry) => entry.tile() === kept)[0]).to.equal(
+      holding
+    );
+    expect(owners.ownerOf(kept)).to.equal(player);
+    expect(owners.ownerOf(lost)).to.equal(null);
+    expect(owners.ownerOf(gained)).to.equal(rival);
+    expect(seen.includes(world.get(7, 8))).to.equal(true);
+    expect(game.workedTiles.filter((worked) => worked.tile() === lost)).to.eql(
+      []
+    );
+
+    holdTiles(game, new Map([[kept, theirs]]));
+
+    expect(owners.cityOf(kept)).to.equal(theirs);
+    expect(owners.length).to.equal(1);
   });
 });

@@ -6,6 +6,8 @@ What follows from territory changing hands, whatever a rule set says of how citi
 - `reveal`: a player sees the tiles their cities hold, and those beside them.
 - `releaseLostTiles`: no city goes on working a tile its player doesn't hold. Each chooses another by the rule set's
   `TileReassigned` rules, or as the caller says.
+- `holdTiles`: each tile is held by the city a rule set works out it should be, and the two above follow from what that
+  changes.
 - `tellOfTiles`: a city that changes hands takes its tiles with it, which changes none of who holds what, so they are told
   of again (`territory:changed`).
 

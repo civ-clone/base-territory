@@ -52,6 +52,34 @@ export const releaseLostTiles = (
     });
 };
 
+/**
+ * Has each tile held by the city `wanted` says, and by nobody where it says none, and what that changes take effect:
+ *  tiles gained are seen, and tiles lost are no longer worked. Tiles held as they should be already are left alone.
+ */
+export const holdTiles = (
+  game: Pick<Game, 'extension' | 'playerWorlds' | 'rules' | 'workedTiles'>,
+  wanted: Map<Tile, City>
+): void => {
+  const owners = game.extension(tileOwners),
+    gained = new Map<Player, Tile[]>();
+
+  owners
+    .filter((holding) => wanted.get(holding.tile()) !== holding.city())
+    .forEach((holding) => owners.unregister(holding));
+
+  wanted.forEach((city, tile) => {
+    if (owners.cityOf(tile) !== null) {
+      return;
+    }
+
+    owners.claim(tile, city);
+    gained.set(city.player(), [...(gained.get(city.player()) ?? []), tile]);
+  });
+
+  gained.forEach((tiles, player) => reveal(game, player, tiles));
+  releaseLostTiles(game);
+};
+
 /** A city that changed hands took its tiles with it, which changes none of what is held: so they are told of again. */
 export const tellOfTiles = (
   game: Pick<Game, 'engine' | 'extension'>,
