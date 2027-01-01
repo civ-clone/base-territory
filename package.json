@@ -1,6 +1,6 @@
 {
   "name": "@civ-clone/base-territory",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "What follows from territory changing hands in civ-clone, however a rule set hands it out: tiles seen, and lost tiles no longer worked.",
   "main": "index.js",
   "files": [
