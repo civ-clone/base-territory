@@ -138,7 +138,7 @@ describe('territory', (): void => {
     expect(where(told)).to.eql(['5,5', '5,6']);
   });
 
-  it('should have tiles held as they are wanted, and only tell of what that changes', async (): Promise<void> => {
+  it('should have tiles held as they are wanted, and leave alone what is held so already', async (): Promise<void> => {
     const { city, game, owners, player, rival, world } = await setUp(),
       theirs = new City(rival, world.get(9, 9), 'Theirs', game.rules),
       seen = new PlayerWorld(rival, world, game.rules),
