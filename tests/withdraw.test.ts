@@ -3,12 +3,15 @@ import City from '@civ-clone/core-city/City';
 import Game from '@civ-clone/core-game/Game';
 import Generator from '@civ-clone/core-world-generator/Generator';
 import { Land as LandUnit } from '@civ-clone/base-unit-type-land/Land';
+import { Air } from '@civ-clone/base-unit-type-air/Air';
+import { NavalTransport } from '@civ-clone/base-unit-type-naval-transport/NavalTransport';
 import { Naval } from '@civ-clone/base-unit-type-naval/Naval';
 import Player from '@civ-clone/core-player/Player';
 import Revolt, { isRevolt } from '../Revolt';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
+import TransportManifest from '@civ-clone/core-unit-transport/TransportManifest';
 import World from '@civ-clone/core-world/World';
 import { expect } from 'chai';
 import { tileOwners } from '@civ-clone/core-territory/TileOwner';
@@ -53,7 +56,13 @@ const setUp = async (held: number, options: Partial<WithdrawOptions> = {}) => {
     player,
     rival,
     place: (Type: typeof Unit, by: Player, x: number, y: number): Unit => {
-      const unit = new Type(null, by, at(x, y), game.rules);
+      const unit = new (Type as any)(
+        null,
+        by,
+        at(x, y),
+        game.rules,
+        game.transports
+      );
 
       game.units.register(unit);
 
@@ -128,6 +137,57 @@ describe('withdrawal', (): void => {
     }
 
     expect(wayOut(unit) === null).to.equal(true);
+  });
+
+  it('should let those share a tile who may', async (): Promise<void> => {
+    const { place, player, rival, wayOut } = await setUp(6, {
+      mayShare: () => true,
+    });
+
+    for (let y = 0; y < size; y++) {
+      place(LandUnit, rival, 6, y);
+    }
+
+    expect(wayOut(place(LandUnit, player, 5, 4))!.x()).to.equal(6);
+  });
+
+  it('should leave passengers to go with their ship', async (): Promise<void> => {
+    const { at, game, place, player, withdraw } = await setUp(6),
+      ship = place(NavalTransport, player, 5, 10) as NavalTransport,
+      passenger = place(LandUnit, player, 5, 10);
+
+    game.transports.register(
+      new TransportManifest(ship, passenger as any, at(5, 10))
+    );
+    expect(withdraw([passenger, ship]).length).to.equal(1);
+    expect([ship.tile().x(), passenger.tile().x()]).to.eql([6, 5]);
+  });
+
+  it('should go by a distance that isn’t whole, and no farther than it’s told', async (): Promise<void> => {
+    const apart = (from: Tile, to: Tile) => from.distanceFrom(to),
+      near = await setUp(6, {
+        distance: apart,
+        isSafe: (_, tile) => tile.y() !== 4,
+      }),
+      unit = near.place(LandUnit, near.player, 4, 4);
+
+    expect(near.wayOut(unit)!.distanceFrom(unit.tile())).to.be.within(2.2, 2.3);
+
+    const short = await setUp(6, { farthest: 1 });
+
+    expect(
+      short.wayOut(short.place(LandUnit, short.player, 4, 4)) === null
+    ).to.equal(true);
+  });
+
+  it('should send aircraft straight home', async (): Promise<void> => {
+    const { at, game, place, player, wayOut } = await setUp(6, {
+        isByAir: (unit) => unit instanceof Air,
+      }),
+      home = new City(player, at(9, 4), 'Ours', game.rules);
+
+    game.cities.register(home);
+    expect(wayOut(place(Air, player, 4, 8)) === home.tile()).to.equal(true);
   });
 
   it('should send home whoever has nowhere else, a ship only to a port', async (): Promise<void> => {

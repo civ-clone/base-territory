@@ -1,4 +1,4 @@
-import { Move } from '@civ-clone/library-unit/Actions';
+import Move from '@civ-clone/base-unit-action-move/Move';
 import Moved from '@civ-clone/core-unit/Rules/Moved';
 
 /** A unit put off somebody's land at once, however far that is, and whatever it is carrying with it. It moves no more this turn. */

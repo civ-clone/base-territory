@@ -1,10 +1,10 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Withdrawal = void 0;
-const Actions_1 = require("@civ-clone/library-unit/Actions");
+const Move_1 = require("@civ-clone/base-unit-action-move/Move");
 const Moved_1 = require("@civ-clone/core-unit/Rules/Moved");
 /** A unit put off somebody's land at once, however far that is, and whatever it is carrying with it. It moves no more this turn. */
-class Withdrawal extends Actions_1.Move {
+class Withdrawal extends Move_1.default {
     perform() {
         const unit = this.unit();
         unit.setBusy();

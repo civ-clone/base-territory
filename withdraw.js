@@ -9,7 +9,7 @@ const isFree = (unit, tile) => {
     return holder === null || holder === unit.player();
 };
 /** How units are put off land that isn't theirs, as `options` has it. */
-const withdrawal = (game, { distance, isByLand, isSafe = () => true, isPort = (city) => city
+const withdrawal = (game, { distance, isByLand, isByAir = () => false, mayShare = () => false, isSafe = () => true, isPort = (city) => city
     .tile()
     .getNeighbours()
     .some((tile) => tile.isWater()), leaving = () => { }, farthest = 12, room = 30, }) => {
@@ -44,7 +44,7 @@ const withdrawal = (game, { distance, isByLand, isSafe = () => true, isPort = (c
             (tile.isLand() === isByLand(unit) || isHome) &&
             game.units
                 .getByTile(tile)
-                .every((other) => other.player() === unit.player()) &&
+                .every((other) => other.player() === unit.player() || mayShare(unit, other)) &&
             isSafe(unit, tile) &&
             (0, CanEnter_1.canEnter)(unit, tile, unit.tile(), game.rules));
     }, 
@@ -66,12 +66,12 @@ const withdrawal = (game, { distance, isByLand, isSafe = () => true, isPort = (c
     /** The nearest tile that is nobody's or its own for `unit`, by land on the same land, or else its nearest city. */
     wayOut = (unit) => {
         var _a, _b;
-        const from = unit.tile(), land = game.landMasses.getByTile(from), shut = new Set(), waters = isByLand(unit) ? null : watersFrom(from);
-        for (let radius = 1; radius <= farthest; radius++) {
+        const from = unit.tile(), land = game.landMasses.getByTile(from), shut = new Set(), byAir = isByAir(unit), waters = byAir || isByLand(unit) ? null : watersFrom(from);
+        for (let radius = 1; !byAir && radius <= farthest; radius++) {
             const tile = nearest(from, from
                 .getSurroundingArea(radius)
                 .entries()
-                .filter((tile) => distance(from, tile) === radius &&
+                .filter((tile) => Math.ceil(distance(from, tile)) === radius &&
                 (waters === null
                     ? game.landMasses.getByTile(tile) === land
                     : waters.has(tile)) &&
@@ -83,12 +83,15 @@ const withdrawal = (game, { distance, isByLand, isSafe = () => true, isPort = (c
         }
         return ((_b = (_a = nearest(from, game.cities
             .getByPlayer(unit.player())
-            .filter((city) => !city.destroyed() && (isByLand(unit) || isPort(city))), (city) => city.tile())) === null || _a === void 0 ? void 0 : _a.tile()) !== null && _b !== void 0 ? _b : null);
+            .filter((city) => !city.destroyed() && (waters === null || isPort(city))), (city) => city.tile())) === null || _a === void 0 ? void 0 : _a.tile()) !== null && _b !== void 0 ? _b : null);
     };
     return {
         wayOut,
-        /** Puts each of `units` off the land it is on, and returns those there was somewhere for. */
+        /** Puts each of `units` off the land it is on, and returns those there was somewhere for. Passengers go with their ship. */
         withdraw: (units) => units.filter((unit) => {
+            if (game.transports.hasUnit(unit)) {
+                return false;
+            }
             const to = unit.destroyed() ? null : wayOut(unit);
             if (to === null) {
                 return false;
