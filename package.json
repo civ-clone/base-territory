@@ -1,7 +1,7 @@
 {
   "name": "@civ-clone/base-territory",
-  "version": "0.1.1",
-  "description": "What follows from territory changing hands in civ-clone, however a rule set hands it out: tiles seen, and lost tiles no longer worked.",
+  "version": "0.1.2",
+  "description": "What follows from territory changing hands in civ-clone, however a rule set hands it out: tiles seen, lost tiles no longer worked, and units put off land that isn't theirs.",
   "main": "index.js",
   "files": [
     "*.js",
@@ -36,13 +36,17 @@
     "@civ-clone/core-player-world": "^0.1.14",
     "@civ-clone/core-rule": "^0.1.13",
     "@civ-clone/core-terrain": "^0.1.0",
-    "@civ-clone/core-world-generator": "^0.1.0"
+    "@civ-clone/core-world-generator": "^0.1.0",
+    "@civ-clone/base-unit-type-land": "^0.1.0",
+    "@civ-clone/base-unit-type-naval": "^0.1.0"
   },
   "dependencies": {
     "@civ-clone/core-city": "^0.1.28",
     "@civ-clone/core-game": "^0.1.20",
     "@civ-clone/core-player": "^0.1.10",
     "@civ-clone/core-territory": "^0.1.3",
-    "@civ-clone/core-world": "^0.1.27"
+    "@civ-clone/core-unit": "^0.1.43",
+    "@civ-clone/core-world": "^0.1.27",
+    "@civ-clone/library-unit": "^0.1.19"
   }
 }

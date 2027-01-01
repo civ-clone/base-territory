@@ -10,6 +10,9 @@ What follows from territory changing hands, whatever a rule set says of how citi
   changes.
 - `tellOfTiles`: a city that changes hands takes its tiles with it, which changes none of who holds what, so they are told
   of again (`territory:changed`).
+- `withdrawal`: puts units off somebody's land, to the nearest tile they can stand on and go on from, or home
+  (`Withdrawal`). The rule set says how far apart tiles are, and where isn't safe.
+- `Revolt`: why a city changed hands, for one that went over to another civilization by itself.
 
-These are functions for a rule set to call from its own rules: the package registers nothing. Civilization III's rules and
-the Culture add-on use them.
+These are functions for a rule set to call from its own rules: the package registers nothing. Civilization III and IV's rules
+and the Culture add-on use them.
